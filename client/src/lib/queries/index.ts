@@ -11,3 +11,4 @@ export { billingQuery } from "./billing";
 export { oauthQuery } from "./oauth";
 export { githubQuery } from "./github";
 export { supportQuery } from "./support";
+export { announcementsQuery } from "./announcements";

@@ -304,3 +304,27 @@ export const adminSupportQuerySchema = z.object({
 export const adminSupportModeSchema = z.object({
   mode: z.enum(["AI", "HUMAN"]),
 });
+
+const optionalDate = z.string().datetime("Invalid date").nullable();
+
+export const announcementSchema = z
+  .object({
+    name: z.string().trim().min(1, "Name is required").max(80, "Name must be at most 80 characters"),
+    html: z.string().trim().min(1, "HTML is required").max(10000, "HTML must be at most 10000 characters"),
+    closeDark: z.boolean(),
+    startsAt: optionalDate,
+    endsAt: optionalDate,
+  })
+  .superRefine((value, ctx) => {
+    if (value.startsAt && value.endsAt && new Date(value.endsAt) <= new Date(value.startsAt)) {
+      ctx.addIssue({ code: "custom", path: ["endsAt"], message: "End must be after start" });
+    }
+  });
+
+export const announcementStatusSchema = z.object({
+  status: z.enum(["DRAFT", "ACTIVE", "ENDED"]),
+});
+
+export const announcementEventSchema = z.object({
+  action: z.enum(["SHOWN", "CLICKED", "DISMISSED"]),
+});

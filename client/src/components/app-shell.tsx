@@ -27,6 +27,7 @@ import { clearSelectedProject, selectedProjectId, selectProject } from "@/lib/pr
 import { useApiMutation } from "@/hooks/use-api-mutation";
 import { VerifyEmailScreen } from "@/pages/verify";
 import { SupportChat } from "@/components/support-chat";
+import { AnnouncementBar } from "@/components/announcement-bar";
 
 const navItems = [
   { to: "/apps", label: "Apps", icon: Rocket },
@@ -252,75 +253,78 @@ export const AppShell = () => {
   const breadcrumbs = [{ label: activeProject?.name ?? "No project" }, { label: sectionLabel(location.pathname) }];
 
   return (
-    <Box className="flex min-h-dvh gap-3 p-2 md:p-3">
-      <Box as="aside" className="sticky top-3 hidden h-[calc(100dvh-1.5rem)] w-64 shrink-0 overflow-y-auto rounded-3xl border border-border bg-surface p-3 scrollbar-thin md:block">
-        <SidebarBody user={user} projectSwitcher={projectSwitcher} onLogout={logout} />
-      </Box>
-      <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <SheetContent side="left" className="bg-surface p-3">
-          <VisuallyHidden>
-            <SheetHeader>
-              <SheetTitle>Navigation</SheetTitle>
-              <SheetDescription>Switch project and section</SheetDescription>
-            </SheetHeader>
-          </VisuallyHidden>
-          <SidebarBody user={user} projectSwitcher={projectSwitcher} onNavigate={() => setMobileNavOpen(false)} onLogout={logout} />
-        </SheetContent>
-      </Sheet>
-      <CreateProjectDialog open={createProjectOpen} onOpenChange={setCreateProjectOpen} isCreating={createProject.isPending} onCreate={(name) => createProject.mutateAsync(name)} />
-      <Stack gap={3} className="min-w-0 flex-1">
-        <Stack
-          as="header"
-          direction="row"
-          align="center"
-          justify="between"
-          gap={3}
-          className="sticky top-2 z-30 h-14 rounded-md border border-border bg-surface pr-2 pl-2 md:top-3 md:pl-5"
-        >
-          <Stack direction="row" align="center" gap={2} className="flex-1">
-            <IconButton icon={Menu} label="Open navigation" variant="ghost" size="default" className="md:hidden" tooltip={false} onClick={() => setMobileNavOpen(true)} />
-            <Stack direction="row" align="center" gap={2} className="h-9 min-w-0 rounded-md bg-surface-2 px-3.5 md:bg-transparent md:px-0">
-              <FolderKanban className="size-4 shrink-0 text-muted-foreground" />
-              <Breadcrumb items={breadcrumbs} />
+    <Box className="flex h-dvh flex-col overflow-hidden">
+      {!user.impersonatorId && <AnnouncementBar />}
+      <Box className="flex min-h-0 flex-1 gap-3 p-2 md:p-3">
+        <Box as="aside" className="hidden h-full w-64 shrink-0 overflow-y-auto rounded-3xl border border-border bg-surface p-3 scrollbar-thin md:block">
+          <SidebarBody user={user} projectSwitcher={projectSwitcher} onLogout={logout} />
+        </Box>
+        <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+          <SheetContent side="left" className="bg-surface p-3">
+            <VisuallyHidden>
+              <SheetHeader>
+                <SheetTitle>Navigation</SheetTitle>
+                <SheetDescription>Switch project and section</SheetDescription>
+              </SheetHeader>
+            </VisuallyHidden>
+            <SidebarBody user={user} projectSwitcher={projectSwitcher} onNavigate={() => setMobileNavOpen(false)} onLogout={logout} />
+          </SheetContent>
+        </Sheet>
+        <CreateProjectDialog open={createProjectOpen} onOpenChange={setCreateProjectOpen} isCreating={createProject.isPending} onCreate={(name) => createProject.mutateAsync(name)} />
+        <Stack gap={3} className="h-full min-w-0 flex-1 overflow-y-auto scrollbar-thin">
+          <Stack
+            as="header"
+            direction="row"
+            align="center"
+            justify="between"
+            gap={3}
+            className="sticky top-0 z-30 h-14 shrink-0 rounded-md border border-border bg-surface pr-2 pl-2 md:pl-5"
+          >
+            <Stack direction="row" align="center" gap={2} className="flex-1">
+              <IconButton icon={Menu} label="Open navigation" variant="ghost" size="default" className="md:hidden" tooltip={false} onClick={() => setMobileNavOpen(true)} />
+              <Stack direction="row" align="center" gap={2} className="h-9 min-w-0 rounded-md bg-surface-2 px-3.5 md:bg-transparent md:px-0">
+                <FolderKanban className="size-4 shrink-0 text-muted-foreground" />
+                <Breadcrumb items={breadcrumbs} />
+              </Stack>
+            </Stack>
+            <Stack direction="row" align="center" gap={2}>
+              <ThemeToggle className="md:hidden" />
             </Stack>
           </Stack>
-          <Stack direction="row" align="center" gap={2}>
-            <ThemeToggle className="md:hidden" />
-          </Stack>
+          {user.impersonatorId && (
+            <Banner
+              variant="danger"
+              className="rounded-2xl border"
+              action={
+                <Button size="sm" variant="secondary" loading={stopImpersonating.isPending} onClick={() => stopImpersonating.mutate(undefined)}>
+                  Stop impersonating
+                </Button>
+              }
+            >
+              You are impersonating <Strong>{user.email}</Strong>. Everything you do here happens in their account.
+            </Banner>
+          )}
+          <Box as="main" className="min-w-0 flex-1 rounded-3xl border border-border bg-surface">
+            <Container size="full" className="py-6 md:px-8 md:py-8">
+              {projectReady && <Outlet key={activeProject.id} />}
+              {!activeProject && (
+                <EmptyState
+                  size="lg"
+                  icon={FolderKanban}
+                  title="Create your first project"
+                  action={
+                    <Button onClick={() => setCreateProjectOpen(true)}>
+                      <Plus />
+                      New project
+                    </Button>
+                  }
+                />
+              )}
+            </Container>
+          </Box>
         </Stack>
-        {user.impersonatorId && (
-          <Banner
-            variant="danger"
-            className="rounded-2xl border"
-            action={
-              <Button size="sm" variant="secondary" loading={stopImpersonating.isPending} onClick={() => stopImpersonating.mutate(undefined)}>
-                Stop impersonating
-              </Button>
-            }
-          >
-            You are impersonating <Strong>{user.email}</Strong>. Everything you do here happens in their account.
-          </Banner>
-        )}
-        <Box as="main" className="min-w-0 flex-1 rounded-3xl border border-border bg-surface">
-          <Container size="full" className="py-6 md:px-8 md:py-8">
-            {projectReady && <Outlet key={activeProject.id} />}
-            {!activeProject && (
-              <EmptyState
-                size="lg"
-                icon={FolderKanban}
-                title="Create your first project"
-                action={
-                  <Button onClick={() => setCreateProjectOpen(true)}>
-                    <Plus />
-                    New project
-                  </Button>
-                }
-              />
-            )}
-          </Container>
-        </Box>
-      </Stack>
-      {!user.impersonatorId && <SupportChat />}
+        {!user.impersonatorId && <SupportChat />}
+      </Box>
     </Box>
   );
 };

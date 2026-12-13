@@ -6,6 +6,7 @@ import {
   Activity,
   ArrowLeft,
   Headset,
+  Megaphone,
   BrushCleaning,
   CalendarRange,
   CreditCard,
@@ -66,6 +67,7 @@ const INSIGHTS_NAV = [
 
 const MANAGE_NAV = [
   { to: "/admin/support", label: "Support", icon: Headset },
+  { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
   { to: "/admin/users", label: "Users", icon: UserRound },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban },
   { to: "/admin/audit", label: "Audit log", icon: ScrollText },

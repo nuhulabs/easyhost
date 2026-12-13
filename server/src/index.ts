@@ -15,6 +15,7 @@ import { githubRoutes, githubWebhookRoutes } from "./routes/github.js";
 import { wakeRoutes } from "./routes/wake.js";
 import { caddyRoutes } from "./routes/caddy.js";
 import { adminRoutes } from "./routes/admin.js";
+import { adminAnnouncementRoutes, announcementRoutes } from "./routes/announcements.js";
 import { adminAnalyticsRoutes } from "./routes/admin-analytics.js";
 import { tokenRoutes } from "./routes/tokens.js";
 import { oauthRoutes } from "./routes/oauth.js";
@@ -54,7 +55,9 @@ const routes = app
   .route("/webhooks/paddle", paymentWebhookRoutes)
   .route("/webhooks/github", githubWebhookRoutes)
   .route("/support", supportRoutes)
+  .route("/announcements", announcementRoutes)
   .route("/admin/support", adminSupportRoutes)
+  .route("/admin/announcements", adminAnnouncementRoutes)
   .route("/admin", adminRoutes)
   .route("/admin", adminAnalyticsRoutes)
   .route("/wake", wakeRoutes)

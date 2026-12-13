@@ -496,6 +496,48 @@ model AdminAuditLog {
   @@map("admin_audit_logs")
 }
 
+enum AnnouncementStatus {
+  DRAFT
+  ACTIVE
+  ENDED
+}
+
+enum AnnouncementAction {
+  SHOWN
+  CLICKED
+  DISMISSED
+}
+
+model Announcement {
+  id        String             @id @default(cuid())
+  name      String
+  html      String
+  closeDark Boolean            @default(false)
+  status    AnnouncementStatus @default(DRAFT)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  events AnnouncementEvent[]
+
+  @@index([status])
+  @@map("announcements")
+}
+
+model AnnouncementEvent {
+  id             String             @id @default(cuid())
+  announcementId String
+  announcement   Announcement       @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  userId         String
+  action         AnnouncementAction
+  createdAt      DateTime           @default(now())
+
+  @@unique([announcementId, userId, action])
+  @@index([userId])
+  @@map("announcement_events")
+}
+
 model OAuthClient {
   id           String   @id @default(cuid())
   name         String
