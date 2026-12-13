@@ -149,10 +149,6 @@ export const appRoutes = new Hono<UserEnv>()
 
       const dns = await resolvesToServer(domain.hostname);
       if (!dns.ok) {
-        let found = "no address";
-        if (dns.ips.length) {
-          found = dns.ips.join(", ");
-        }
         const error = `${domain.hostname} is not pointing to ${env.publicIp}. If your DNS provider proxies this record, please set it to DNS only while verifying. You can turn the proxy back on afterwards. DNS changes can take a few minutes.`;
         await markDomainFailed(domain.id, error);
         return c.json({ error }, 400);

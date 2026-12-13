@@ -60,6 +60,7 @@ storage.{$PLATFORM_DOMAIN} {
 	import access_log apps
 
 	@app header_regexp slug Host ^([^.]+)\.
+	encode zstd gzip
 	request_body {
 		max_size 100MB
 	}
@@ -73,6 +74,7 @@ https:// {
 	}
 	import access_log domains
 
+	encode zstd gzip
 	request_body {
 		max_size 100MB
 	}
